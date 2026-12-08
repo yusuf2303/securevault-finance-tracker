@@ -1,7 +1,14 @@
-const currencyFormatter = new Intl.NumberFormat("en-MY", {
-  style: "currency",
-  currency: "MYR"
-})
+const formatters = new Map()
+
+function currencyFormatter(currency) {
+  if (!formatters.has(currency)) {
+    formatters.set(
+      currency,
+      new Intl.NumberFormat("en-MY", { style: "currency", currency })
+    )
+  }
+  return formatters.get(currency)
+}
 
 const dateFormatter = new Intl.DateTimeFormat("en-MY", {
   day: "numeric",
@@ -25,11 +32,22 @@ export const categories = [
 ]
 
 export const TRANSACTION_COLUMNS =
-  "id, name, amount, type, category, transaction_date, created_at, source, merchant, recurring_id"
+  "id, name, amount, currency, fx_rate, amount_base, type, category, transaction_date, created_at, source, merchant, recurring_id"
 
-export function formatMoney(value) {
-  // Round to whole sen first so float sums like 0.1 + 0.2 display cleanly
-  return currencyFormatter.format(Math.round(value * 100) / 100)
+// Currencies most international students in Malaysia deal with
+export const COMMON_CURRENCIES = [
+  "MYR", "USD", "SGD", "EUR", "GBP", "AUD", "CNY", "HKD", "JPY", "KRW", "IDR", "THB",
+  "PHP", "VND", "INR", "PKR", "BDT", "LKR", "NPR", "AED", "SAR", "QAR", "OMR", "KWD",
+  "EGP", "NGN", "KES", "GHS", "ZAR", "TRY", "IRR", "IQD", "YER", "SDG", "SOS", "KZT", "UZS"
+]
+
+export function formatMoney(value, currency = "MYR") {
+  // Round to whole cents first so float sums like 0.1 + 0.2 display cleanly
+  try {
+    return currencyFormatter(currency).format(Math.round(value * 100) / 100)
+  } catch {
+    return `${currency} ${(Math.round(value * 100) / 100).toFixed(2)}`
+  }
 }
 
 // Today's date in the user's own time zone, as YYYY-MM-DD for <input type="date">
@@ -48,12 +66,35 @@ export function formatDate(isoDate) {
   return dateFormatter.format(new Date(year, month - 1, day))
 }
 
-// Stored amounts are always positive; expenses are shown as negative numbers
+// Stored amounts are always positive; expenses are shown as negative numbers.
+// `amount` stays in the transaction's own currency; `base` is in the user's
+// base currency and is what every total uses.
 export function toDisplayTransaction(row) {
+  const sign = row.type === "expense" ? -1 : 1
+  const base = row.amount_base ?? (row.currency === "MYR" || !row.currency ? row.amount : null)
   return {
     ...row,
-    amount: row.type === "expense" ? -Number(row.amount) : Number(row.amount)
+    currency: row.currency || "MYR",
+    amount: sign * Number(row.amount),
+    base: base === null ? null : sign * Number(base)
   }
+}
+
+export function monthKey(isoDate) {
+  return isoDate.slice(0, 7)
+}
+
+export function shiftMonth(month, delta) {
+  const [year, m] = month.split("-").map(Number)
+  const date = new Date(Date.UTC(year, m - 1 + delta, 1))
+  return date.toISOString().slice(0, 7)
+}
+
+export function formatMonth(month) {
+  const [year, m] = month.split("-").map(Number)
+  return new Intl.DateTimeFormat("en-MY", { month: "long", year: "numeric" }).format(
+    new Date(year, m - 1, 1)
+  )
 }
 
 // Newest transaction date first, then most recently created
