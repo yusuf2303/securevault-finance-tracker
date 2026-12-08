@@ -187,3 +187,87 @@ select {
 .amount-positive {
   color: #34d399;
 }
+.auth-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.auth-card {
+  width: min(400px, 100%);
+  padding: 32px;
+  text-align: center;
+  background: #101c30;
+  border: 1px solid #263753;
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}
+
+.auth-card h1 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 2.2rem;
+}
+
+.auth-card h2 {
+  margin: 8px 0 24px;
+  color: #94a3b8;
+  font-size: 1.1rem;
+  font-weight: normal;
+}
+
+.auth-card form {
+  display: grid;
+  gap: 12px;
+}
+
+.auth-card input {
+  width: 100%;
+  padding: 12px;
+  color: #e5e7eb;
+  background: #07111f;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  outline: none;
+}
+
+.auth-card input:focus {
+  border-color: #60a5fa;
+}
+
+.auth-card form button {
+  padding: 12px 18px;
+  color: #ffffff;
+  background: #2563eb;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.auth-card form button:hover {
+  background: #1d4ed8;
+}
+
+.auth-card form button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.auth-card > button {
+  margin-top: 16px;
+  padding: 0;
+  color: #60a5fa;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.auth-card > button:hover {
+  text-decoration: underline;
+}
+
+.auth-card > p {
+  margin: 16px 0 0;
+  color: #fca5a5;
+}
