@@ -103,8 +103,35 @@ select {
 
 .transaction-form {
   display: grid;
-  grid-template-columns: 130px 1fr 1fr auto;
+  grid-template-columns: 130px 150px 1fr 1fr 160px auto;
   gap: 10px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.transaction-form button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.transaction-form .button-secondary {
+  color: #cbd5e1;
+  background: #1e293b;
+}
+
+.transaction-form .button-secondary:hover {
+  background: #334155;
+}
+
+.transaction-form input[type="date"] {
+  color-scheme: dark;
+}
+
+.form-card-editing {
+  border-color: #60a5fa;
 }
 
 .transaction-form input,
@@ -167,6 +194,12 @@ select {
   background: #991b1b;
 }
 
+@media (max-width: 1000px) and (min-width: 721px) {
+  .transaction-form {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
 @media (max-width: 720px) {
   .summary-grid {
     grid-template-columns: 1fr;
@@ -174,6 +207,11 @@ select {
 
   .transaction-form {
     grid-template-columns: 1fr;
+  }
+
+  .transactions-card li {
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .dashboard > h1 {
@@ -186,4 +224,40 @@ select {
 
 .amount-positive {
   color: #34d399;
+}
+
+.transactions-card li.is-editing {
+  border-color: #60a5fa;
+}
+
+.transaction-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.transaction-name {
+  color: #e5e7eb;
+}
+
+.transaction-meta {
+  color: #94a3b8;
+  font-size: 0.85rem;
+}
+
+.transaction-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: 16px;
+}
+
+.transactions-card li .button-edit {
+  color: #bfdbfe;
+  background: #1e3a8a;
+}
+
+.transactions-card li .button-edit:hover {
+  background: #1e40af;
 }
