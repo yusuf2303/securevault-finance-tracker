@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { supabase } from "../supabaseClient"
 import { TRANSACTION_COLUMNS, categories } from "../lib/finance"
+import CurrencySelect from "./CurrencySelect"
 
 // The full add/edit form. `editingId` switches it between insert and update.
 export default function TransactionForm({ form, setForm, editingId, onSaved, onCancel, onError }) {
@@ -26,6 +27,7 @@ export default function TransactionForm({ form, setForm, editingId, onSaved, onC
     const values = {
       name,
       amount,
+      currency: form.currency,
       type: form.type,
       category: form.category,
       transaction_date: form.date
@@ -83,6 +85,8 @@ export default function TransactionForm({ form, setForm, editingId, onSaved, onC
           value={form.name}
           onChange={(event) => updateForm("name", event.target.value)}
         />
+
+        <CurrencySelect value={form.currency} onChange={(value) => updateForm("currency", value)} />
 
         <input
           type="number"

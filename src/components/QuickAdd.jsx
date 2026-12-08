@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from "react"
 import { supabase } from "../supabaseClient"
 import { TRANSACTION_COLUMNS, categories, todayISO } from "../lib/finance"
+import { preferredCurrencies, useProfile } from "../lib/profileContext"
+import CurrencySelect from "./CurrencySelect"
 
 const QUICK_EXPENSE = ["Food", "Groceries", "Transport", "Rent", "Tuition", "Bills", "Subscriptions", "Entertainment", "Remittance", "Other"]
 const QUICK_INCOME = ["Allowance", "Salary", "Remittance", "Other"]
 
 // A bottom sheet for the common case: amount, category, today.
 export default function QuickAdd({ onSaved, onClose, initial }) {
+  const { profile } = useProfile()
+  const [currency, setCurrency] = useState(initial?.currency || profile.base_currency)
   const [type, setType] = useState(initial?.type || "expense")
   const [amount, setAmount] = useState(initial?.amount || "")
   const [category, setCategory] = useState(initial?.category || "Food")
@@ -54,6 +58,7 @@ export default function QuickAdd({ onSaved, onClose, initial }) {
       .insert({
         name: (note.trim() || category).slice(0, 80),
         amount: value,
+        currency,
         type,
         category: categories.includes(category) ? category : "Other",
         transaction_date: date,
@@ -103,8 +108,24 @@ export default function QuickAdd({ onSaved, onClose, initial }) {
           </button>
         </div>
 
+        <div className="currency-row">
+          <div className="chips">
+            {preferredCurrencies(profile).map((code) => (
+              <button
+                key={code}
+                type="button"
+                className={currency === code ? "chip is-active" : "chip"}
+                onClick={() => setCurrency(code)}
+              >
+                {code}
+              </button>
+            ))}
+          </div>
+          <CurrencySelect className="currency-more" value={currency} onChange={setCurrency} />
+        </div>
+
         <label className="amount-field">
-          <span>RM</span>
+          <span>{currency}</span>
           <input
             ref={amountRef}
             type="number"

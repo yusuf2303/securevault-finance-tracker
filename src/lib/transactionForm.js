@@ -1,7 +1,8 @@
 import { todayISO } from "./finance"
 
-export const emptyForm = () => ({
+export const emptyForm = (currency = "MYR") => ({
   type: "expense",
+  currency,
   category: "Other",
   name: "",
   amount: "",
@@ -11,6 +12,7 @@ export const emptyForm = () => ({
 export function formFromTransaction(transaction) {
   return {
     type: transaction.type,
+    currency: transaction.currency || "MYR",
     category: transaction.category || "Other",
     name: transaction.name,
     amount: String(Math.abs(transaction.amount)),
