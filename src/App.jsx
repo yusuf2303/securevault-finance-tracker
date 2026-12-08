@@ -2,6 +2,17 @@ import Auth from "./Auth"
 import { supabase } from "./supabaseClient"
 
 import { useEffect, useState } from "react"
+
+const currencyFormatter = new Intl.NumberFormat("en-MY", {
+  style: "currency",
+  currency: "MYR"
+})
+
+function formatMoney(value) {
+  // Round to whole sen first so float sums like 0.1 + 0.2 display cleanly
+  return currencyFormatter.format(Math.round(value * 100) / 100)
+}
+
 function App() {
 
   const [session, setSession] = useState(null)
@@ -41,7 +52,7 @@ useEffect(() => {
 
     const { data, error } = await supabase
       .from("transactions")
-      .select("id, name, amount, type, created_at")
+      .select("id, name, amount, type, category, created_at")
       .order("created_at", { ascending: false })
 
     if (error) {
@@ -175,17 +186,17 @@ return (
    <div className="summary-grid">
   <section className="summary-card">
     <h2>Total Balance</h2>
-    <p>RM {balance}</p>
+    <p>{formatMoney(balance)}</p>
   </section>
 
   <section className="summary-card">
     <h2>Income</h2>
-    <p>RM {income}</p>
+    <p>{formatMoney(income)}</p>
   </section>
 
   <section className="summary-card">
     <h2>Expenses</h2>
-    <p>RM {expenses}</p>
+    <p>{formatMoney(expenses)}</p>
   </section>
 </div>
 
@@ -217,6 +228,8 @@ return (
 
     <input
       type="number"
+      step="0.01"
+      min="0.01"
       placeholder={
         transactionType === "income"
           ? "Enter income amount"
@@ -251,10 +264,10 @@ return (
     transaction.amount < 0 ? "amount-negative" : "amount-positive"
   }
 >
-  RM {transaction.amount}
+  {formatMoney(transaction.amount)}
 </span>
 
-  <button onClick={() => deleteTransaction(transaction.id)}>
+  <button onClick={() => deleteTransaction(transaction.id, transaction.name)}>
     Delete
   </button>
 </li>
