@@ -1000,3 +1000,141 @@ select {
     justify-self: start;
   }
 }
+
+/* ---- Phase 3: offline, install, reminders, 2FA, privacy ---- */
+
+.offline-banner {
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  color: #fde68a;
+  background: #3b2a0b;
+  border: 1px solid #713f12;
+  border-radius: 10px;
+  font-size: 0.95rem;
+}
+
+.section-heading {
+  margin: 32px 0 0;
+  text-align: left;
+  font-size: 1.1rem;
+  color: #93c5fd;
+}
+
+.settings-block {
+  text-align: left;
+}
+
+.settings-block .hint {
+  margin-top: 0;
+}
+
+.button-danger {
+  padding: 12px 18px;
+  color: #ffffff;
+  background: #b91c1c;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.button-danger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.danger-zone {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid #263753;
+}
+
+.link-button {
+  padding: 0;
+  color: #93c5fd;
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-button.danger {
+  color: #fca5a5;
+}
+
+.totp-qr {
+  display: block;
+  width: 180px;
+  height: 180px;
+  padding: 8px;
+  background: #ffffff;
+  border-radius: 12px;
+}
+
+.totp-secret {
+  word-break: break-all;
+  color: #e5e7eb;
+}
+
+.privacy-link,
+.auth-privacy {
+  margin-top: 24px;
+  text-align: center;
+}
+
+.privacy-link a,
+.auth-privacy a,
+.back-link {
+  color: #93c5fd;
+}
+
+.auth-privacy {
+  font-size: 0.85rem;
+}
+
+/* Privacy page */
+
+.legal {
+  max-width: 720px;
+  text-align: left;
+  line-height: 1.6;
+}
+
+.legal h1 {
+  margin: 16px 0 8px;
+  color: #ffffff;
+}
+
+.legal h2 {
+  margin-top: 28px;
+  color: #ffffff;
+  font-size: 1.15rem;
+}
+
+.legal .lead {
+  font-size: 1.05rem;
+  color: #cbd5e1;
+}
+
+.legal ul {
+  padding-left: 20px;
+}
+
+.legal li {
+  margin-bottom: 8px;
+}
+
+.legal a {
+  color: #93c5fd;
+}
+
+.back-link {
+  display: inline-block;
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .dashboard {
+    padding-top: max(24px, env(safe-area-inset-top));
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}

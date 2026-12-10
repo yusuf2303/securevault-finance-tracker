@@ -37,7 +37,7 @@ create policy "Users can remove their own devices" on public.push_subscriptions
 -- The function checks each user's own hour and time zone. The shared secret
 -- lives in Supabase Vault (created separately, never committed).
 
-create extension if not exists pg_net;
+create extension if not exists pg_net with schema extensions;
 
 select cron.schedule(
   'send-reminders',
