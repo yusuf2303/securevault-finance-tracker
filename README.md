@@ -9,6 +9,10 @@ Add income and expense transactions
 
 Automatically calculate income, expenses, and balance
 
+Give each transaction a date (defaults to today)
+
+Edit transactions to fix the type, category, name, amount or date
+
 Delete transactions
 
 Transactions stored securely in a Supabase (Postgres) database, scoped per user
@@ -51,6 +55,10 @@ npm install
 ```bash
 npm run dev
 ```
+
+## Database
+
+The Supabase schema and RLS policies are in `supabase/migrations/`. Run them in order in the Supabase SQL editor (or with `supabase db push`) to recreate the database.
 
 ## Future Improvements
 
