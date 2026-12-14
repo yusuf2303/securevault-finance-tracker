@@ -2209,3 +2209,123 @@ button {
   font-size: 1.3rem;
   text-align: left;
 }
+
+/* ---- Month picker ---- */
+
+.month-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+
+.month-picker input[type="month"] {
+  min-width: 190px;
+  padding: 10px 14px;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+}
+
+.month-picker .month-step {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--brand);
+  font-size: 1.4rem;
+  line-height: 1;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.month-picker .month-step:hover:not(:disabled) {
+  background: var(--brand-soft);
+}
+
+.month-picker .month-step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---- Spending by category chart ---- */
+
+.chart-heading {
+  margin: 22px 0 10px;
+  color: var(--ink-soft);
+  font-size: 1.05rem;
+  text-align: left;
+}
+
+.category-chart {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 6px;
+}
+
+.category-chart th[scope="row"] {
+  width: 120px;
+  padding-right: 10px;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.category-bar-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.category-track {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.category-bar {
+  display: block;
+  min-width: 4px;
+  height: 14px;
+  background: var(--brand-400);
+  border-radius: 0 4px 4px 0;
+}
+
+.category-chart tr:hover .category-bar {
+  background: var(--brand);
+}
+
+.category-value {
+  flex: none;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.category-share {
+  width: 48px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .category-chart th[scope="row"] {
+    width: 90px;
+  }
+}

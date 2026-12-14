@@ -1,18 +1,25 @@
-import { formatMoney } from "../lib/finance"
+import { formatMonth, formatMoney, monthKey } from "../lib/finance"
 import { useProfile } from "../lib/profileContext"
 
-export default function SummaryCards({ transactions }) {
+// Balance is all-time; income and expenses are for the picked month
+export default function SummaryCards({ transactions, month }) {
   const { profile } = useProfile()
   const base = profile.base_currency
 
   const converted = transactions.filter((transaction) => transaction.base !== null)
   const pending = transactions.length - converted.length
 
-  const income = converted
+  const inMonth = converted.filter(
+    (transaction) => !month || monthKey(transaction.transaction_date) === month
+  )
+  const balance = converted.reduce((total, transaction) => total + transaction.base, 0)
+  const monthName = month ? formatMonth(month).split(" ")[0] : ""
+
+  const income = inMonth
     .filter((transaction) => transaction.base > 0)
     .reduce((total, transaction) => total + transaction.base, 0)
 
-  const expenses = converted
+  const expenses = inMonth
     .filter((transaction) => transaction.base < 0)
     .reduce((total, transaction) => total + Math.abs(transaction.base), 0)
 
@@ -21,16 +28,16 @@ export default function SummaryCards({ transactions }) {
       <div className="summary-grid">
         <section className="summary-card">
           <h2>Total Balance</h2>
-          <p>{formatMoney(income - expenses, base)}</p>
+          <p>{formatMoney(balance, base)}</p>
         </section>
 
         <section className="summary-card">
-          <h2>Income</h2>
+          <h2>Income{monthName && ` · ${monthName}`}</h2>
           <p>{formatMoney(income, base)}</p>
         </section>
 
         <section className="summary-card">
-          <h2>Expenses</h2>
+          <h2>Expenses{monthName && ` · ${monthName}`}</h2>
           <p>{formatMoney(expenses, base)}</p>
         </section>
       </div>

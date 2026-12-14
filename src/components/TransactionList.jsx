@@ -1,4 +1,4 @@
-import { formatDate, formatMoney } from "../lib/finance"
+import { formatDate, formatMonth, formatMoney } from "../lib/finance"
 import { useProfile } from "../lib/profileContext"
 
 const SOURCE_LABELS = {
@@ -9,6 +9,7 @@ const SOURCE_LABELS = {
 
 export default function TransactionList({
   transactions,
+  month,
   loading,
   error,
   editingId,
@@ -20,14 +21,17 @@ export default function TransactionList({
 
   return (
     <section className="transactions-card">
-      <h2>Recent Transactions</h2>
+      <h2>{month ? `Transactions · ${formatMonth(month)}` : "Recent Transactions"}</h2>
 
       {error && <p role="alert">{error}</p>}
 
       {loading && <p>Loading transactions...</p>}
 
       {!loading && transactions.length === 0 && (
-        <p className="empty-state">No transactions yet. Tap + to add your first one.</p>
+        <p className="empty-state">{month
+            ? `No transactions in ${formatMonth(month)}. Tap + to add one.`
+            : "No transactions yet. Tap + to add your first one."}
+        </p>
       )}
 
       <ul>
