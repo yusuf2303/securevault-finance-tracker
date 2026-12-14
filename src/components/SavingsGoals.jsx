@@ -61,11 +61,19 @@ export default function SavingsGoals() {
     if (!(value > 0)) {
       return
     }
-    const saved = Math.max(0, Number(goal.saved_amount) + sign * value)
-    const { error } = await supabase
-      .from("savings_goals")
-      .update({ saved_amount: saved })
-      .eq("id", goal.id)
+    // Adding goes through the streak function, so it counts as today's save.
+    // Taking money out is a plain update and doesn't touch the streak.
+    const { error } =
+      sign > 0
+        ? await supabase.rpc("complete_daily_action", {
+            p_kind: "save",
+            p_amount: value,
+            p_goal_id: goal.id
+          })
+        : await supabase
+            .from("savings_goals")
+            .update({ saved_amount: Math.max(0, Number(goal.saved_amount) - value) })
+            .eq("id", goal.id)
     if (error) {
       setError(error.message)
       return
