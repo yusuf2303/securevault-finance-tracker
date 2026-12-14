@@ -1,0 +1,60 @@
+import { formatDate, formatMoney } from "../lib/finance"
+
+const SOURCE_LABELS = {
+  recurring: "Recurring",
+  import: "Imported",
+  receipt: "Receipt"
+}
+
+export default function TransactionList({
+  transactions,
+  loading,
+  error,
+  editingId,
+  onEdit,
+  onDelete
+}) {
+  return (
+    <section className="transactions-card">
+      <h2>Recent Transactions</h2>
+
+      {error && <p role="alert">{error}</p>}
+
+      {loading && <p>Loading transactions...</p>}
+
+      {!loading && transactions.length === 0 && (
+        <p className="empty-state">No transactions yet. Tap + to add your first one.</p>
+      )}
+
+      <ul>
+        {transactions.map((transaction) => (
+          <li
+            key={transaction.id}
+            className={transaction.id === editingId ? "is-editing" : undefined}
+          >
+            <div className="transaction-info">
+              <span className="transaction-name">{transaction.name}</span>
+              <span className="transaction-meta">
+                {formatDate(transaction.transaction_date)} · {transaction.category}
+                {SOURCE_LABELS[transaction.source] && (
+                  <span className="source-badge">{SOURCE_LABELS[transaction.source]}</span>
+                )}
+              </span>
+            </div>
+
+            <span className={transaction.amount < 0 ? "amount-negative" : "amount-positive"}>
+              {formatMoney(transaction.amount)}
+            </span>
+
+            <div className="transaction-actions">
+              <button className="button-edit" onClick={() => onEdit(transaction)}>
+                Edit
+              </button>
+              <button onClick={() => onDelete(transaction.id, transaction.name)}>Delete</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

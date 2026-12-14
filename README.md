@@ -60,6 +60,22 @@ npm run dev
 
 The Supabase schema and RLS policies are in `supabase/migrations/`. Run them in order in the Supabase SQL editor (or with `supabase db push`) to recreate the database.
 
+## AI features (free tier)
+
+Receipt scanning runs in the `scan-receipt` Supabase Edge Function using the
+Gemini API free tier, so the key never reaches the browser.
+
+1. Create a free key at [Google AI Studio](https://aistudio.google.com) (Get API key).
+2. In Supabase, open Edge Functions > Secrets and add `GEMINI_API_KEY`.
+3. Optional secrets: `GEMINI_MODEL` (default `gemini-3.5-flash-lite`) and
+   `RECEIPT_SCANS_PER_DAY` (default 5 per user).
+
+The free quota is shared by every user of the Google project, so each user has a
+daily cap tracked in the `ai_usage` table. When it runs out, the app opens the
+quick-add form so the receipt can be entered by hand.
+
+Deploy with `supabase functions deploy scan-receipt`.
+
 ## Future Improvements
 
 
