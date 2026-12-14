@@ -78,6 +78,10 @@ function App() {
       navigate("/")
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setQuickAdd({})
+    } else if (params.get("tab") === "streaks") {
+      // Streak reminders open the Streaks tab
+      navigate("/")
+      setTab("streaks")
     }
   }, [session])
 

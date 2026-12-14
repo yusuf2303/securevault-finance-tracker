@@ -1,7 +1,10 @@
-// Web Push reminders to log spending.
+// Web Push reminders to log spending and keep savings streaks going.
 //
 // - POST with header x-cron-secret: called hourly by pg_cron. Sends a reminder
-//   to each user whose chosen hour (in their own time zone) is now.
+//   to each user whose chosen hour (in their own time zone) is now. If they
+//   have a savings streak that isn't done today, the reminder is about that.
+//   Users with reminders on also get a "streak ends at midnight" push at 8 PM
+//   local time when a streak of 2+ days isn't done yet.
 // - POST with a user's Authorization header and {"action":"public-key"}:
 //   returns the public VAPID key the browser needs to subscribe.
 //
@@ -62,6 +65,15 @@ function localParts(timeZone: string, now: Date) {
   }
 }
 
+const STREAK_RISK_HOUR = 20
+
+function previousDay(isoDate: string) {
+  const [y, m, d] = isoDate.split("-").map(Number)
+  return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10)
+}
+
+type Streak = { user_id: string; current_streak: number; last_active_date: string | null }
+
 type Profile = {
   id: string
   reminder_frequency: "daily" | "weekly"
@@ -81,15 +93,49 @@ async function sendDue() {
     .neq("reminder_frequency", "off")
   if (error) throw error
 
+  const ids = (profiles ?? []).map((profile) => profile.id)
+  const streaks = new Map<string, Streak>()
+  if (ids.length > 0) {
+    const { data: rows } = await admin
+      .from("streak_state")
+      .select("user_id, current_streak, last_active_date")
+      .in("user_id", ids)
+    for (const row of (rows ?? []) as Streak[]) streaks.set(row.user_id, row)
+  }
+
   let sent = 0
   for (const profile of (profiles ?? []) as Profile[]) {
     const local = localParts(profile.timezone, now)
-    if (!local || local.hour !== profile.reminder_hour) continue
-    if (profile.reminder_frequency === "weekly" && local.weekday !== "Sun") continue
-    if (profile.last_reminded_at && now.getTime() - Date.parse(profile.last_reminded_at) < 20 * 3600_000) continue
+    if (!local) continue
+
+    // A streak that was kept yesterday but not yet today
+    const streak = streaks.get(profile.id)
+    const streakPending =
+      !!streak &&
+      streak.current_streak > 0 &&
+      streak.last_active_date === previousDay(local.date)
+
+    const reminderDue =
+      local.hour === profile.reminder_hour &&
+      (profile.reminder_frequency !== "weekly" || local.weekday === "Sun") &&
+      !(profile.last_reminded_at && now.getTime() - Date.parse(profile.last_reminded_at) < 20 * 3600_000)
+    const streakAtRisk =
+      local.hour === STREAK_RISK_HOUR &&
+      profile.reminder_hour !== STREAK_RISK_HOUR &&
+      streakPending &&
+      streak!.current_streak >= 2
+
+    if (!reminderDue && !streakAtRisk) continue
 
     let body = "Got a minute? Log today's spending so your budget stays accurate."
-    if (profile.reminder_frequency === "daily") {
+    let url = "/?add=1"
+    if (streakAtRisk && !reminderDue) {
+      body = `🔥 Your ${streak!.current_streak}-day streak ends at midnight. Save a little or answer today's money tip to keep it.`
+      url = "/?tab=streaks"
+    } else if (streakPending) {
+      body = `🔥 Keep your ${streak!.current_streak}-day streak going: save a little or try today's challenge.`
+      url = "/?tab=streaks"
+    } else if (profile.reminder_frequency === "daily") {
       // No nagging if they already logged something today
       const { count } = await admin
         .from("transactions")
@@ -107,7 +153,7 @@ async function sendDue() {
       .eq("user_id", profile.id)
     if (!subs || subs.length === 0) continue
 
-    const payload = JSON.stringify({ title: "SecureVault", body, url: "/?add=1" })
+    const payload = JSON.stringify({ title: "SecureVault", body, url })
     for (const sub of subs) {
       try {
         await webpush.sendNotification(
@@ -126,7 +172,10 @@ async function sendDue() {
         }
       }
     }
-    await admin.from("profiles").update({ last_reminded_at: now.toISOString() }).eq("id", profile.id)
+    // The 8 PM streak push doesn't count, so it never blocks tomorrow's reminder
+    if (reminderDue) {
+      await admin.from("profiles").update({ last_reminded_at: now.toISOString() }).eq("id", profile.id)
+    }
   }
   return sent
 }
