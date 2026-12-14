@@ -97,3 +97,12 @@ Charts and financial reports
 ## Preview
 
 ![SecureVault finance tracker dashboard](./public/securevault-preview.png)
+
+## Install, offline and privacy (Phase 3)
+
+- **Installable app:** SecureVault is a PWA. On Android/desktop Chrome use More → Install app; on iPhone use Safari → Share → Add to Home Screen.
+- **Offline quick add:** transactions added without internet are kept on the device and synced when you're back online.
+- **Reminders:** More → Reminders sends a daily or weekly Web Push nudge. The hourly `send-reminders` cron job calls the `send-reminders` Edge Function; its secrets (cron key and VAPID keys) are generated automatically and stored in Supabase Vault.
+- **Your data:** More → Your data exports everything as JSON or CSV, or deletes the account (`delete-account` Edge Function).
+- **Two-factor login:** optional TOTP via Supabase Auth MFA. Once on, the database only serves that account's data to sessions that passed the code step.
+- **Privacy page:** `/privacy` explains what's stored and where it goes.

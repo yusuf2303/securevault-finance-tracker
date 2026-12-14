@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { supabase } from "./supabaseClient"
+import { onLinkClick } from "./lib/router"
 
 function Auth() {
   const [email, setEmail] = useState("")
@@ -85,6 +86,12 @@ if (isSignUp) {
         </button>
 
         {message && <p>{message}</p>}
+
+        <p className="auth-privacy">
+          <a href="/privacy" onClick={(event) => onLinkClick(event, "/privacy")}>
+            Privacy: what we store
+          </a>
+        </p>
       </section>
     </main>
   )

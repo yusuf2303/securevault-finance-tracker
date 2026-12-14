@@ -40,6 +40,7 @@ export default function TransactionList({
               <span className="transaction-name">{transaction.name}</span>
               <span className="transaction-meta">
                 {formatDate(transaction.transaction_date)} · {transaction.category}
+                {transaction.pending && <span className="source-badge warn">Waiting to sync</span>}
                 {SOURCE_LABELS[transaction.source] && (
                   <span className="source-badge">{SOURCE_LABELS[transaction.source]}</span>
                 )}
@@ -54,10 +55,14 @@ export default function TransactionList({
             </span>
 
             <div className="transaction-actions">
-              <button className="button-edit" onClick={() => onEdit(transaction)}>
-                Edit
-              </button>
-              <button onClick={() => onDelete(transaction.id, transaction.name)}>Delete</button>
+              {!transaction.pending && (
+                <>
+                  <button className="button-edit" onClick={() => onEdit(transaction)}>
+                    Edit
+                  </button>
+                  <button onClick={() => onDelete(transaction.id, transaction.name)}>Delete</button>
+                </>
+              )}
             </div>
           </li>
         ))}

@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from "react"
 import { supabase } from "../supabaseClient"
 import { TRANSACTION_COLUMNS, categories, todayISO } from "../lib/finance"
 import { preferredCurrencies, useProfile } from "../lib/profileContext"
+import { enqueue, isNetworkError } from "../lib/offlineQueue"
 import CurrencySelect from "./CurrencySelect"
 
 const QUICK_EXPENSE = ["Food", "Groceries", "Transport", "Rent", "Tuition", "Bills", "Subscriptions", "Entertainment", "Remittance", "Other"]
 const QUICK_INCOME = ["Allowance", "Salary", "Remittance", "Other"]
 
 // A bottom sheet for the common case: amount, category, today.
-export default function QuickAdd({ onSaved, onClose, initial }) {
+export default function QuickAdd({ userId, onSaved, onClose, initial }) {
   const { profile } = useProfile()
   const [currency, setCurrency] = useState(initial?.currency || profile.base_currency)
   const [type, setType] = useState(initial?.type || "expense")
@@ -53,21 +54,41 @@ export default function QuickAdd({ onSaved, onClose, initial }) {
     setSaving(true)
     setError("")
 
+    const row = {
+      // Made here so a retry after going offline can't create a duplicate
+      id: crypto.randomUUID(),
+      name: (note.trim() || category).slice(0, 80),
+      amount: value,
+      currency,
+      type,
+      category: categories.includes(category) ? category : "Other",
+      transaction_date: date,
+      source: initial?.source || "manual",
+      merchant: initial?.merchant || null,
+      receipt_path: initial?.receipt_path || null
+    }
+
+    async function saveOffline() {
+      await enqueue(userId, row)
+      setSaving(false)
+      onSaved({ ...row, created_at: new Date().toISOString() }, { pending: true })
+    }
+
+    if (!navigator.onLine) {
+      await saveOffline()
+      return
+    }
+
     const { data, error } = await supabase
       .from("transactions")
-      .insert({
-        name: (note.trim() || category).slice(0, 80),
-        amount: value,
-        currency,
-        type,
-        category: categories.includes(category) ? category : "Other",
-        transaction_date: date,
-        source: initial?.source || "manual",
-        merchant: initial?.merchant || null,
-        receipt_path: initial?.receipt_path || null
-      })
+      .insert(row)
       .select(TRANSACTION_COLUMNS)
       .single()
+
+    if (error && isNetworkError(error)) {
+      await saveOffline()
+      return
+    }
 
     setSaving(false)
 

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import Auth from "./Auth"
 import { supabase } from "./supabaseClient"
 import { useSession } from "./hooks/useSession"
@@ -15,6 +15,13 @@ import InsightsPage from "./components/InsightsPage"
 import BudgetsPage from "./components/BudgetsPage"
 import BudgetAlerts from "./components/BudgetAlerts"
 import SettingsPage from "./components/SettingsPage"
+import DataControls from "./components/DataControls"
+import ReminderSettings from "./components/ReminderSettings"
+import TwoFactor from "./components/TwoFactor"
+import InstallApp from "./components/InstallApp"
+import MfaChallenge from "./components/MfaChallenge"
+import { clearOfflineData } from "./lib/offlineQueue"
+import { navigate, onLinkClick } from "./lib/router"
 import { useBudgets } from "./hooks/useBudgets"
 import { useProfileData } from "./hooks/useProfileData"
 import { ProfileContext } from "./lib/profileContext"
@@ -30,7 +37,9 @@ const TABS = [
 ]
 
 function App() {
-  const { session, loading: authLoading } = useSession()
+  const { session: authSession, loading: authLoading, needsMfa } = useSession()
+  // Data loads only once any second-factor step is done
+  const session = needsMfa ? null : authSession
   const {
     transactions,
     loading: transactionsLoading,
@@ -38,7 +47,8 @@ function App() {
     setError: setTransactionError,
     reload,
     upsertLocal,
-    removeLocal
+    removeLocal,
+    offline
   } = useTransactions(session)
   const { profile, saveProfile } = useProfileData(session, reload)
   const { budgets, reload: reloadBudgets } = useBudgets(session)
@@ -55,6 +65,28 @@ function App() {
   const [quickAdd, setQuickAdd] = useState(null)
 
   const closeQuickAdd = useCallback(() => setQuickAdd(null), [])
+
+  // Reminder notifications open /?add=1 straight into quick add
+  useEffect(() => {
+    if (!session) {
+      return
+    }
+    const params = new URLSearchParams(window.location.search)
+    if (params.get("add") === "1") {
+      navigate("/")
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setQuickAdd({})
+    }
+  }, [session])
+
+  async function logout() {
+    const userId = session?.user?.id
+    await supabase.auth.signOut()
+    if (userId) {
+      // Don't leave a cached copy of their transactions on a shared device
+      await clearOfflineData(userId).catch(() => {})
+    }
+  }
 
   function startEditing(transaction) {
     setEditingId(transaction.id)
@@ -116,6 +148,10 @@ function App() {
     return <p className="app-loading">Loading SecureVault...</p>
   }
 
+  if (authSession && needsMfa) {
+    return <MfaChallenge onVerified={() => {}} />
+  }
+
   if (!session) {
     return <Auth />
   }
@@ -129,14 +165,14 @@ function App() {
           <p>Your personal finance dashboard</p>
         </div>
 
-        <button
-          onClick={async () => {
-            await supabase.auth.signOut()
-          }}
-        >
-          Logout
-        </button>
+        <button onClick={logout}>Logout</button>
       </div>
+
+      {offline && (
+        <p className="offline-banner" role="status">
+          You're offline. You can still add transactions; they'll sync when you're back online.
+        </p>
+      )}
 
       <nav className="tab-bar" aria-label="Sections">
         {TABS.map((item) => (
@@ -197,6 +233,16 @@ function App() {
             key={`${profile.base_currency}-${profile.home_currency}-${profile.monthly_income}`}
           />
           <ImportPage transactions={transactions} onImported={reload} />
+          <InstallApp />
+          <h2 className="section-heading">Privacy and security</h2>
+          <ReminderSettings userId={session.user.id} />
+          <TwoFactor />
+          <DataControls userId={session.user.id} email={session.user.email} />
+          <p className="hint privacy-link">
+            <a href="/privacy" onClick={(event) => onLinkClick(event, "/privacy")}>
+              What SecureVault stores and why
+            </a>
+          </p>
         </>
       )}
 
@@ -211,9 +257,10 @@ function App() {
       {quickAdd && (
         <QuickAdd
           initial={quickAdd}
+          userId={session.user.id}
           onClose={closeQuickAdd}
-          onSaved={(row) => {
-            upsertLocal(row)
+          onSaved={(row, options) => {
+            upsertLocal(row, options)
             setQuickAdd(null)
           }}
         />
