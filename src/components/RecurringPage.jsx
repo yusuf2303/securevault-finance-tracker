@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useState } from "react"
 import { supabase } from "../supabaseClient"
 import { categories, formatDate, formatMoney, nextRecurringDate, todayISO } from "../lib/finance"
+import { useProfile } from "../lib/profileContext"
+import CurrencySelect from "./CurrencySelect"
 
 const RULE_COLUMNS =
-  "id, name, amount, type, category, frequency, start_date, next_run_date, end_date, active"
+  "id, name, amount, currency, type, category, frequency, start_date, next_run_date, end_date, active"
 
 const FREQUENCY_LABELS = { weekly: "Every week", monthly: "Every month", yearly: "Every year" }
 
-const emptyRule = () => ({
+const emptyRule = (currency = "MYR") => ({
   name: "",
   amount: "",
+  currency,
   type: "expense",
   category: "Rent",
   frequency: "monthly",
@@ -19,10 +22,11 @@ const emptyRule = () => ({
 
 // Rent, subscriptions and allowance: set once, created automatically each period.
 export default function RecurringPage({ onTransactionsChanged }) {
+  const { profile } = useProfile()
   const [rules, setRules] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
-  const [form, setForm] = useState(emptyRule)
+  const [form, setForm] = useState(() => emptyRule(profile.base_currency))
   const [saving, setSaving] = useState(false)
 
   const loadRules = useCallback(async () => {
@@ -75,6 +79,7 @@ export default function RecurringPage({ onTransactionsChanged }) {
     const { error } = await supabase.from("recurring_transactions").insert({
       name,
       amount,
+      currency: form.currency,
       type: form.type,
       category: form.category,
       frequency: form.frequency,
@@ -90,7 +95,7 @@ export default function RecurringPage({ onTransactionsChanged }) {
       return
     }
 
-    setForm(emptyRule())
+    setForm(emptyRule(profile.base_currency))
     await catchUp()
     loadRules()
   }
@@ -173,17 +178,21 @@ export default function RecurringPage({ onTransactionsChanged }) {
             onChange={(event) => update("name", event.target.value)}
           />
 
-          <div className="field-row">
+          <div className="field-row amount-row">
+            <CurrencySelect value={form.currency} onChange={(value) => update("currency", value)} />
             <input
               type="number"
               inputMode="decimal"
               step="0.01"
               min="0.01"
-              placeholder="Amount (RM)"
+              placeholder="Amount"
               aria-label="Amount"
               value={form.amount}
               onChange={(event) => update("amount", event.target.value)}
             />
+          </div>
+
+          <div className="field-row">
             <select
               aria-label="Category"
               value={form.category}
@@ -193,9 +202,6 @@ export default function RecurringPage({ onTransactionsChanged }) {
                 <option key={cat}>{cat}</option>
               ))}
             </select>
-          </div>
-
-          <div className="field-row">
             <select
               aria-label="Repeats"
               value={form.frequency}
@@ -207,6 +213,9 @@ export default function RecurringPage({ onTransactionsChanged }) {
                 </option>
               ))}
             </select>
+          </div>
+
+          <div className="field-row">
             <label className="labelled-input">
               <span>First date</span>
               <input
@@ -216,17 +225,16 @@ export default function RecurringPage({ onTransactionsChanged }) {
                 onChange={(event) => update("start_date", event.target.value)}
               />
             </label>
+            <label className="labelled-input">
+              <span>Ends (optional)</span>
+              <input
+                type="date"
+                min={form.start_date}
+                value={form.end_date}
+                onChange={(event) => update("end_date", event.target.value)}
+              />
+            </label>
           </div>
-
-          <label className="labelled-input">
-            <span>Ends (optional)</span>
-            <input
-              type="date"
-              min={form.start_date}
-              value={form.end_date}
-              onChange={(event) => update("end_date", event.target.value)}
-            />
-          </label>
 
           <button type="submit" className="button-primary" disabled={saving}>
             {saving ? "Saving..." : "Add recurring"}
@@ -253,7 +261,7 @@ export default function RecurringPage({ onTransactionsChanged }) {
                 </span>
               </div>
               <span className={rule.type === "expense" ? "amount-negative" : "amount-positive"}>
-                {formatMoney(rule.type === "expense" ? -rule.amount : Number(rule.amount))}
+                {formatMoney(rule.type === "expense" ? -rule.amount : Number(rule.amount), rule.currency)}
               </span>
               <div className="transaction-actions">
                 <button className="button-edit" onClick={() => toggleRule(rule)}>

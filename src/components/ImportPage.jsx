@@ -3,11 +3,15 @@ import Papa from "papaparse"
 import { supabase } from "../supabaseClient"
 import { categories, formatDate, formatMoney, guessCategory } from "../lib/finance"
 import { guessMapping, normaliseText, parseAmount, parseDate, sha256 } from "../lib/csv"
+import { useProfile } from "../lib/profileContext"
+import CurrencySelect from "./CurrencySelect"
 
 const BATCH_SIZE = 500
 
 // Upload a bank CSV, map its columns, review, then import without duplicates.
 export default function ImportPage({ transactions, onImported }) {
+  const { profile } = useProfile()
+  const [currency, setCurrency] = useState(profile.base_currency)
   const [fileName, setFileName] = useState("")
   const [headers, setHeaders] = useState([])
   const [rows, setRows] = useState([])
@@ -84,7 +88,7 @@ export default function ImportPage({ transactions, onImported }) {
     const existingKeys = new Set(
       transactions.map(
         (transaction) =>
-          `${transaction.transaction_date}|${Math.abs(transaction.amount).toFixed(2)}|${transaction.type}`
+          `${transaction.transaction_date}|${Math.abs(transaction.amount).toFixed(2)}|${transaction.currency}|${transaction.type}`
       )
     )
     const seenInFile = new Map()
@@ -125,7 +129,7 @@ export default function ImportPage({ transactions, onImported }) {
       let status = "new"
       if (known.has(hash)) {
         status = "imported"
-      } else if (existingKeys.has(`${date}|${amount.toFixed(2)}|${type}`)) {
+      } else if (existingKeys.has(`${date}|${amount.toFixed(2)}|${currency}|${type}`)) {
         status = "possible"
       }
 
@@ -185,6 +189,7 @@ export default function ImportPage({ transactions, onImported }) {
       const batch = selected.slice(start, start + BATCH_SIZE).map((item) => ({
         name: item.name,
         amount: item.amount,
+        currency,
         type: item.type,
         category: item.category,
         transaction_date: item.date,
@@ -296,6 +301,17 @@ export default function ImportPage({ transactions, onImported }) {
 
             {columnSelect("category", "Category", true)}
 
+            <label className="labelled-input">
+              <span>Currency of this statement</span>
+              <CurrencySelect
+                value={currency}
+                onChange={(value) => {
+                  setCurrency(value)
+                  setPreview(null)
+                }}
+              />
+            </label>
+
             <button
               type="button"
               className="button-primary"
@@ -358,7 +374,7 @@ export default function ImportPage({ transactions, onImported }) {
                     ))}
                   </select>
                   <span className={item.type === "expense" ? "amount-negative" : "amount-positive"}>
-                    {formatMoney(item.type === "expense" ? -item.amount : item.amount)}
+                    {formatMoney(item.type === "expense" ? -item.amount : item.amount, currency)}
                   </span>
                 </li>
               )

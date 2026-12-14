@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import Auth from "./Auth"
 import { supabase } from "./supabaseClient"
 import { useSession } from "./hooks/useSession"
@@ -11,12 +11,22 @@ import QuickAdd from "./components/QuickAdd"
 import ReceiptScan from "./components/ReceiptScan"
 import RecurringPage from "./components/RecurringPage"
 import ImportPage from "./components/ImportPage"
-import { categories } from "./lib/finance"
+import InsightsPage from "./components/InsightsPage"
+import BudgetsPage from "./components/BudgetsPage"
+import BudgetAlerts from "./components/BudgetAlerts"
+import SettingsPage from "./components/SettingsPage"
+import { useBudgets } from "./hooks/useBudgets"
+import { useProfileData } from "./hooks/useProfileData"
+import { ProfileContext } from "./lib/profileContext"
+import { budgetStatus } from "./lib/insights"
+import { categories, monthKey, todayISO } from "./lib/finance"
 
 const TABS = [
   { id: "home", label: "Home" },
+  { id: "insights", label: "Insights" },
+  { id: "budgets", label: "Budgets" },
   { id: "recurring", label: "Recurring" },
-  { id: "import", label: "Import" }
+  { id: "more", label: "More" }
 ]
 
 function App() {
@@ -30,6 +40,14 @@ function App() {
     upsertLocal,
     removeLocal
   } = useTransactions(session)
+  const { profile, saveProfile } = useProfileData(session, reload)
+  const { budgets, reload: reloadBudgets } = useBudgets(session)
+  const profileValue = useMemo(() => ({ profile, saveProfile }), [profile, saveProfile])
+  const month = monthKey(todayISO())
+  const statuses = useMemo(
+    () => budgetStatus(budgets, transactions, month),
+    [budgets, transactions, month]
+  )
 
   const [tab, setTab] = useState("home")
   const [form, setForm] = useState(emptyForm)
@@ -47,7 +65,7 @@ function App() {
 
   function cancelEditing() {
     setEditingId(null)
-    setForm(emptyForm())
+    setForm(emptyForm(profile.base_currency))
   }
 
   function onFormSaved(row) {
@@ -78,8 +96,8 @@ function App() {
   }
 
   function onReceiptScanned(result) {
-    const foreign = result.currency && result.currency !== "MYR"
     setQuickAdd({
+      currency: result.currency && /^[A-Z]{3}$/.test(result.currency) ? result.currency : undefined,
       type: "expense",
       amount: result.total ? String(result.total) : "",
       category: categories.includes(result.category) ? result.category : "Other",
@@ -88,9 +106,7 @@ function App() {
       merchant: result.merchant,
       receipt_path: result.path,
       source: "receipt",
-      notice: foreign
-        ? `This receipt is in ${result.currency}. Enter the amount in RM for now; currencies are coming soon.`
-        : `Check the details, then save.${
+      notice: `Check the details, then save.${
             result.scans_left === 0 ? " That was your last free scan today." : ""
           }`
     })
@@ -105,6 +121,7 @@ function App() {
   }
 
   return (
+    <ProfileContext.Provider value={profileValue}>
     <main className="dashboard">
       <div className="dashboard-header">
         <div>
@@ -138,6 +155,8 @@ function App() {
         <>
           <SummaryCards transactions={transactions} />
 
+          <BudgetAlerts statuses={statuses} onOpenBudgets={() => setTab("budgets")} />
+
           <ReceiptScan
             userId={session.user.id}
             onScanned={onReceiptScanned}
@@ -166,7 +185,20 @@ function App() {
 
       {tab === "recurring" && <RecurringPage onTransactionsChanged={reload} />}
 
-      {tab === "import" && <ImportPage transactions={transactions} onImported={reload} />}
+      {tab === "insights" && <InsightsPage transactions={transactions} month={month} />}
+
+      {tab === "budgets" && (
+        <BudgetsPage month={month} statuses={statuses} onBudgetsChanged={reloadBudgets} />
+      )}
+
+      {tab === "more" && (
+        <>
+          <SettingsPage
+            key={`${profile.base_currency}-${profile.home_currency}-${profile.monthly_income}`}
+          />
+          <ImportPage transactions={transactions} onImported={reload} />
+        </>
+      )}
 
       <button
         className="fab"
@@ -187,6 +219,7 @@ function App() {
         />
       )}
     </main>
+    </ProfileContext.Provider>
   )
 }
 

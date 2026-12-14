@@ -1,4 +1,5 @@
 import { formatDate, formatMoney } from "../lib/finance"
+import { useProfile } from "../lib/profileContext"
 
 const SOURCE_LABELS = {
   recurring: "Recurring",
@@ -14,6 +15,9 @@ export default function TransactionList({
   onEdit,
   onDelete
 }) {
+  const { profile } = useProfile()
+  const base = profile.base_currency
+
   return (
     <section className="transactions-card">
       <h2>Recent Transactions</h2>
@@ -43,7 +47,10 @@ export default function TransactionList({
             </div>
 
             <span className={transaction.amount < 0 ? "amount-negative" : "amount-positive"}>
-              {formatMoney(transaction.amount)}
+              {formatMoney(transaction.amount, transaction.currency)}
+              {transaction.currency !== base && transaction.base !== null && (
+                <span className="converted">≈ {formatMoney(transaction.base, base)}</span>
+              )}
             </span>
 
             <div className="transaction-actions">

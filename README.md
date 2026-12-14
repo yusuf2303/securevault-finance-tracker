@@ -67,14 +67,21 @@ Gemini API free tier, so the key never reaches the browser.
 
 1. Create a free key at [Google AI Studio](https://aistudio.google.com) (Get API key).
 2. In Supabase, open Edge Functions > Secrets and add `GEMINI_API_KEY`.
-3. Optional secrets: `GEMINI_MODEL` (default `gemini-3.5-flash-lite`) and
-   `RECEIPT_SCANS_PER_DAY` (default 5 per user).
+3. Optional secrets: `GEMINI_MODEL` (default `gemini-3.5-flash-lite`),
+   `RECEIPT_SCANS_PER_DAY` (default 5 per user) and `CHAT_QUESTIONS_PER_DAY`
+   (default 20 per user).
 
 The free quota is shared by every user of the Google project, so each user has a
 daily cap tracked in the `ai_usage` table. When it runs out, the app opens the
 quick-add form so the receipt can be entered by hand.
 
-Deploy with `supabase functions deploy scan-receipt`.
+The AI chat on the Insights tab runs in the `ask` Edge Function with the same key.
+
+Exchange rates come from the free, no-key ExchangeRate-API Open Access endpoint
+through the `fx-rates` Edge Function, which the app calls on load (it only
+fetches once a day). The app shows the required "Rates By Exchange Rate API" link.
+
+Deploy with `supabase functions deploy scan-receipt ask fx-rates`.
 
 ## Future Improvements
 

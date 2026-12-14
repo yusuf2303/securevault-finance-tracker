@@ -619,8 +619,13 @@ select {
     font-size: 0.75rem;
   }
 
+  .summary-card {
+    min-width: 0;
+  }
+
   .summary-card p {
-    font-size: 1rem;
+    font-size: clamp(0.8rem, 3.6vw, 1rem);
+    overflow-wrap: anywhere;
   }
 
   .form-card,
@@ -642,5 +647,356 @@ select {
 
   .sheet-row {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Phase 2: currencies, insights, budgets, goals, chat ---- */
+
+.tab-bar button {
+  padding: 10px 4px;
+  font-size: 0.92rem;
+}
+
+.converted {
+  display: block;
+  color: #94a3b8;
+  font-size: 0.75rem;
+  text-align: right;
+}
+
+.currency-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.currency-row .chips {
+  flex: 1;
+}
+
+.sheet .currency-more,
+.transaction-form select[aria-label="Currency"] {
+  width: auto;
+  padding: 8px;
+  color: #e5e7eb;
+  background: #07111f;
+  border: 1px solid #334155;
+  border-radius: 8px;
+}
+
+.transaction-form {
+  grid-template-columns: 120px 140px 90px 1fr 1fr 150px auto;
+}
+
+.amount-row {
+  grid-template-columns: 110px 1fr;
+}
+
+.alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.alert {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 12px 14px;
+  text-align: left;
+  border: 1px solid;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.alert-warn {
+  color: #fde68a;
+  background: #3b2a06;
+  border-color: #a16207;
+}
+
+.alert-over {
+  color: #fecaca;
+  background: #3f0d0d;
+  border-color: #b91c1c;
+}
+
+.progress {
+  height: 10px;
+  overflow: hidden;
+  background: #1e293b;
+  border-radius: 999px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #34d399;
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+
+.progress-warn .progress-fill {
+  background: #f59e0b;
+}
+
+.progress-over .progress-fill {
+  background: #ef4444;
+}
+
+.progress-done .progress-fill {
+  background: #60a5fa;
+}
+
+.budget-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.transactions-card .budget-list li {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  margin: 0;
+  text-align: left;
+}
+
+.budget-row,
+.budget-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.budget-actions .transaction-meta {
+  flex: 1;
+}
+
+.budget-figure {
+  color: #cbd5e1;
+  font-size: 0.9rem;
+}
+
+.budget-warn {
+  color: #fcd34d;
+}
+
+.budget-over {
+  color: #fca5a5;
+}
+
+.transactions-card li .link-button,
+.link-button {
+  padding: 4px 6px;
+  color: #93c5fd;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.transactions-card li .link-button:hover {
+  background: none;
+}
+
+.goal-meta {
+  margin: 0;
+}
+
+.goal-actions {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 8px;
+}
+
+.goal-actions input {
+  min-width: 0;
+  padding: 9px;
+  color: #e5e7eb;
+  background: #07111f;
+  border: 1px solid #334155;
+  border-radius: 8px;
+}
+
+.transactions-card li .goal-actions .button-primary {
+  color: #ffffff;
+  background: #2563eb;
+}
+
+.transactions-card li .goal-actions .button-secondary {
+  color: #cbd5e1;
+  background: #1e293b;
+}
+
+.budget-list + .stack-form {
+  margin-top: 18px;
+}
+
+.insight-card {
+  text-align: left;
+}
+
+.insight-card h2 {
+  text-align: center;
+}
+
+.forecast {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+
+.forecast-bad strong,
+.forecast-bad {
+  color: #fca5a5;
+}
+
+.summary-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.summary-pair div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  background: #07111f;
+  border-radius: 10px;
+}
+
+.summary-pair strong {
+  font-size: 1.3rem;
+}
+
+.top-categories li {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.top-categories .bar {
+  height: 8px;
+  background: linear-gradient(90deg, #60a5fa var(--share), #1e293b var(--share));
+  border-radius: 999px;
+}
+
+.chat-card {
+  text-align: left;
+}
+
+.chat-card h2 {
+  text-align: center;
+}
+
+.chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 340px;
+  margin-bottom: 12px;
+  overflow-y: auto;
+}
+
+.chat-bubble {
+  max-width: 85%;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  line-height: 1.4;
+}
+
+.chat-user {
+  align-self: flex-end;
+  color: #ffffff;
+  background: #1d4ed8;
+}
+
+.chat-assistant {
+  align-self: flex-start;
+  background: #07111f;
+  border: 1px solid #263753;
+}
+
+.chat-error {
+  color: #fcd34d;
+}
+
+.chat-typing {
+  color: #94a3b8;
+}
+
+.chat-card .chips {
+  margin-bottom: 12px;
+}
+
+.chat-form {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  color: #e5e7eb;
+  background: #07111f;
+  border: 1px solid #334155;
+  border-radius: 8px;
+}
+
+.chat-note {
+  margin-top: 10px;
+  font-size: 0.8rem;
+}
+
+.fx-credit a {
+  color: #93c5fd;
+}
+
+@media (max-width: 1000px) and (min-width: 721px) {
+  .transaction-form {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .transaction-form {
+    grid-template-columns: 1fr;
+  }
+
+  .tab-bar {
+    gap: 2px;
+    padding: 4px;
+  }
+
+  .tab-bar button {
+    font-size: 0.8rem;
+  }
+
+  .top-categories li {
+    grid-template-columns: 90px 1fr;
+  }
+
+  .top-categories li span:last-child {
+    grid-column: 1 / -1;
+    color: #94a3b8;
+    font-size: 0.85rem;
+  }
+
+  .goal-actions {
+    grid-template-columns: 1fr auto auto;
+  }
+
+  .goal-actions .link-button {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 }
