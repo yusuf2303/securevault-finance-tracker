@@ -16,6 +16,7 @@ import InsightsPage from "./components/InsightsPage"
 import BudgetsPage from "./components/BudgetsPage"
 import StreaksPage from "./components/StreaksPage"
 import BudgetAlerts from "./components/BudgetAlerts"
+import MonthPicker from "./components/MonthPicker"
 import SettingsPage from "./components/SettingsPage"
 import DataControls from "./components/DataControls"
 import ReminderSettings from "./components/ReminderSettings"
@@ -63,10 +64,20 @@ function App() {
   const { profile, saveProfile } = useProfileData(session, reload)
   const { budgets, reload: reloadBudgets } = useBudgets(session)
   const profileValue = useMemo(() => ({ profile, saveProfile }), [profile, saveProfile])
-  const month = monthKey(todayISO())
+  // Budgets and alerts always follow the current month; Home and Insights
+  // follow the month picked in the month picker.
+  const currentMonth = monthKey(todayISO())
+  const [month, setMonth] = useState(currentMonth)
   const statuses = useMemo(
-    () => budgetStatus(budgets, transactions, month),
-    [budgets, transactions, month]
+    () => budgetStatus(budgets, transactions, currentMonth),
+    [budgets, transactions, currentMonth]
+  )
+  const monthTransactions = useMemo(
+    () => transactions.filter((transaction) => monthKey(transaction.transaction_date) === month),
+    [transactions, month]
+  )
+  const monthPicker = (
+    <MonthPicker month={month} currentMonth={currentMonth} onChange={setMonth} />
   )
 
   const [tab, setTab] = useState("home")
@@ -213,7 +224,9 @@ function App() {
 
       {tab === "home" && (
         <>
-          <SummaryCards transactions={transactions} />
+          {monthPicker}
+
+          <SummaryCards transactions={transactions} month={month} />
 
           <BudgetAlerts statuses={statuses} onOpenBudgets={() => setTab("budgets")} />
 
@@ -233,7 +246,8 @@ function App() {
           />
 
           <TransactionList
-            transactions={transactions}
+            transactions={monthTransactions}
+            month={month}
             loading={transactionsLoading}
             error={transactionError}
             editingId={editingId}
@@ -247,10 +261,15 @@ function App() {
 
       {tab === "recurring" && <RecurringPage onTransactionsChanged={reload} />}
 
-      {tab === "insights" && <InsightsPage transactions={transactions} month={month} />}
+      {tab === "insights" && (
+        <>
+          {monthPicker}
+          <InsightsPage transactions={transactions} month={month} currentMonth={currentMonth} />
+        </>
+      )}
 
       {tab === "budgets" && (
-        <BudgetsPage month={month} statuses={statuses} onBudgetsChanged={reloadBudgets} />
+        <BudgetsPage month={currentMonth} statuses={statuses} onBudgetsChanged={reloadBudgets} />
       )}
 
       {tab === "more" && (

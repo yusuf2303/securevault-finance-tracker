@@ -3,12 +3,9 @@ import { formatDate, formatMonth, formatMoney, shiftMonth } from "../lib/finance
 import { forecast, monthlySummary } from "../lib/insights"
 import { useProfile } from "../lib/profileContext"
 import AiChat from "./AiChat"
+import CategoryChart from "./CategoryChart"
 
-function percent(value) {
-  return `${Math.round(value * 100)}%`
-}
-
-export default function InsightsPage({ transactions, month }) {
+export default function InsightsPage({ transactions, month, currentMonth = month }) {
   const { profile } = useProfile()
   const base = profile.base_currency
   const summary = useMemo(() => monthlySummary(transactions, month), [transactions, month])
@@ -67,7 +64,7 @@ export default function InsightsPage({ transactions, month }) {
               ? `Same spending as ${formatMonth(shiftMonth(month, -1))}.`
               : `${money(Math.abs(summary.expenseChange))} ${
                   summary.expenseChange > 0 ? "more" : "less"
-                } than ${formatMonth(shiftMonth(month, -1))} so far.`}
+                } than ${formatMonth(shiftMonth(month, -1))}${month === currentMonth ? " so far" : ""}.`}
             {summary.biggestChange &&
               ` Biggest change: ${summary.biggestChange.category} (${
                 summary.biggestChange.change > 0 ? "+" : "−"
@@ -75,21 +72,12 @@ export default function InsightsPage({ transactions, month }) {
           </p>
         )}
 
-        {summary.topCategories.length > 0 ? (
-          <ul className="top-categories">
-            {summary.topCategories.map((item) => (
-              <li key={item.category}>
-                <span>{item.category}</span>
-                <span className="bar" style={{ "--share": percent(item.share) }} />
-                <span>
-                  {money(item.amount)} · {percent(item.share)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="empty-state">No spending yet this month.</p>
-        )}
+        <h3 className="chart-heading">Spending by category</h3>
+        <CategoryChart
+          byCategory={summary.current.byCategory}
+          total={summary.current.expense}
+          currency={base}
+        />
       </section>
 
       <AiChat />
