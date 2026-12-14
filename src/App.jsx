@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Auth from "./Auth"
+import BrandMark from "./components/BrandMark"
 import { supabase } from "./supabaseClient"
 import { useSession } from "./hooks/useSession"
 import { useTransactions } from "./hooks/useTransactions"
@@ -30,13 +31,20 @@ import { budgetStatus } from "./lib/insights"
 import { categories, monthKey, todayISO } from "./lib/finance"
 
 const TABS = [
-  { id: "home", label: "Home" },
-  { id: "streaks", label: "Streaks" },
-  { id: "insights", label: "Insights" },
-  { id: "budgets", label: "Budgets" },
-  { id: "recurring", label: "Recurring" },
-  { id: "more", label: "More" }
+  { id: "home", label: "Home", icon: "🏠" },
+  { id: "streaks", label: "Streaks", icon: "🔥" },
+  { id: "insights", label: "Insights", icon: "📊" },
+  { id: "budgets", label: "Budgets", icon: "🎯" },
+  { id: "recurring", label: "Recurring", icon: "🔁" },
+  { id: "more", label: "More", icon: "⚙️" }
 ]
+
+function greeting() {
+  const hour = new Date().getHours()
+  if (hour < 12) return "Good morning"
+  if (hour < 18) return "Good afternoon"
+  return "Good evening"
+}
 
 function App() {
   const { session: authSession, loading: authLoading, needsMfa } = useSession()
@@ -165,14 +173,21 @@ function App() {
   return (
     <ProfileContext.Provider value={profileValue}>
     <main className="dashboard">
-      <div className="dashboard-header">
-        <div>
-          <h1>SecureVault</h1>
-          <p>Your personal finance dashboard</p>
+      <header className="dashboard-header">
+        <div className="brand">
+          <BrandMark />
+          <div>
+            <h1>SecureVault</h1>
+            <p>
+              {greeting()}, {session.user.email?.split("@")[0]} 👋
+            </p>
+          </div>
         </div>
 
-        <button onClick={logout}>Logout</button>
-      </div>
+        <button className="button-logout" onClick={logout}>
+          Log out
+        </button>
+      </header>
 
       {offline && (
         <p className="offline-banner" role="status">
@@ -188,6 +203,9 @@ function App() {
             aria-current={tab === item.id ? "page" : undefined}
             onClick={() => setTab(item.id)}
           >
+            <span className="tab-icon" aria-hidden="true">
+              {item.icon}
+            </span>
             {item.label}
           </button>
         ))}
