@@ -13,6 +13,7 @@ import RecurringPage from "./components/RecurringPage"
 import ImportPage from "./components/ImportPage"
 import InsightsPage from "./components/InsightsPage"
 import BudgetsPage from "./components/BudgetsPage"
+import StreaksPage from "./components/StreaksPage"
 import BudgetAlerts from "./components/BudgetAlerts"
 import SettingsPage from "./components/SettingsPage"
 import DataControls from "./components/DataControls"
@@ -30,6 +31,7 @@ import { categories, monthKey, todayISO } from "./lib/finance"
 
 const TABS = [
   { id: "home", label: "Home" },
+  { id: "streaks", label: "Streaks" },
   { id: "insights", label: "Insights" },
   { id: "budgets", label: "Budgets" },
   { id: "recurring", label: "Recurring" },
@@ -218,6 +220,8 @@ function App() {
           />
         </>
       )}
+
+      {tab === "streaks" && <StreaksPage onGoToGoals={() => setTab("budgets")} />}
 
       {tab === "recurring" && <RecurringPage onTransactionsChanged={reload} />}
 
