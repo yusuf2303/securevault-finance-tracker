@@ -2,7 +2,7 @@
 
 A responsive personal finance tracker built with React. It allows users to record income and expenses, view their balance, and manage recent transactions.
 
-> Educational prototype: data is stored locally in the browser. Authentication, encryption, and a secure backend have not been added yet.
+
 
 ## Features
 
